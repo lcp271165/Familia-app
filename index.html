@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGM Smiles Studio| Odontología Estética Avanzada</title>
+
+    <!-- Fuentes: Montserrat (Títulos) y Lato (Cuerpo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@400;600;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Iconos: FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Framework CSS: Tailwind (para agilidad y estética moderna) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Configuración Tailwind para colores corporativos -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        cgm: {
+                            dark: '#0f172a',
+                            primary: '#06b6d4', // Cyan
+                            secondary: '#3b82f6', // Blue
+                            accent: '#f59e0b', // Gold/Amber
+                            light: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos Personalizados para Animaciones y Efectos Especiales -->
+    <style>
+        /* Base */
+        body {
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scroll Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(to right, #06b6d4, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Edit Mode Highlight */
+        .editable-active:hover {
+            outline: 2px dashed #f59e0b;
+            cursor: text;
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Hero Animation */
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="text-slate-700 antialiased">
+
+    <!-- NAVIGATION -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-md shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <img src="https://69471a233e464019aca39cfc.imgix.net/logo.png" alt="CGM Smiles Logo"
+                        class="h-12 w-auto object-contain bg-white rounded-md p-1">
+                    <div>
+                        <span class="font-display font-bold text-2xl tracking-tight text-slate-800">CGM <span
+                                class="text-cgm-primary">Smiles Studio</span></span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#inicio"
+                        class="font-display font-medium text-slate-600 hover:text-cgm-primary transition">Inicio</a>
+                    <a href="#servicios"
+                        class="font-display font-medium text-slate-600 hover:text-cgm-primary transition">Servicios</a>
+                    <a href="#nosotros"
+                        class="font-display font-medium text-slate-600 hover:text-cgm-primary transition">Equipo</a>
+                    <a href="#testimonios"
+                        class="font-display font-medium text-slate-600 hover:text-cgm-primary transition">Testimonios</a>
+                    <button onclick="openBooking()"
+                        class="bg-gradient-to-r from-cgm-primary to-cgm-secondary text-white px-6 py-2.5 rounded-full font-bold shadow-lg hover:shadow-cgm-primary/50 hover:-translate-y-1 transition duration-300">
+                        Solicita tu Cita
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-cgm-primary focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#inicio"
+                    class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-cgm-primary rounded-md">Inicio</a>
+                <a href="#servicios"
+                    class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-cgm-primary rounded-md">Servicios</a>
+                <a href="#nosotros"
+                    class="block px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-cgm-primary rounded-md">Equipo</a>
+                <button onclick="openBooking()"
+                    class="w-full text-left block px-3 py-2 text-base font-bold text-cgm-primary hover:bg-slate-50 rounded-md">Solicita
+                    tu Cita</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="inicio" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- Background Decor -->
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-cyan-50"></div>
+            <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-cyan-100/20 to-transparent"></div>
+            <!-- Abstract shapes -->
+            <div class="absolute top-20 right-10 w-64 h-64 bg-cgm-primary/10 rounded-full blur-3xl animate-float"></div>
+            <div class="absolute bottom-20 left-10 w-96 h-96 bg-cgm-secondary/10 rounded-full blur-3xl animate-float"
+                style="animation-delay: 2s;"></div>
+        </div>
+
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full grid md:grid-cols-2 gap-12 items-center">
+            <div class="reveal active">
+                <div
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-50 border border-cyan-100 text-cgm-primary text-sm font-bold mb-6">
+                    <i class="fa-solid fa-star text-xs"></i> Tecnología Dental 2025
+                </div>
+                <h1
+                    class="font-display font-extrabold text-5xl md:text-6xl lg:text-7xl leading-tight text-slate-900 mb-6">
+                    Diseñamos la <br>
+                    <span class="text-gradient">Sonrisa Perfecta</span>
+                </h1>
+                <p class="text-lg md:text-xl text-slate-600 mb-8 max-w-lg leading-relaxed editable-text">
+                    En CGM Smiles combinamos arte, tecnología avanzada y calidez humana para transformar tu salud
+                    dental. Tu confianza es nuestro compromiso.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="openBooking()"
+                        class="px-8 py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition shadow-xl hover:shadow-2xl hover:-translate-y-1">
+                        Agendar Consulta
+                    </button>
+                    <a href="#servicios"
+                        class="px-8 py-4 bg-white text-slate-700 border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition shadow-sm flex items-center justify-center gap-2">
+                        <span>Nuestros Servicios</span>
+                        <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="mt-12 flex gap-8 border-t border-slate-200 pt-8">
+                    <div>
+                        <p class="text-3xl font-display font-bold text-slate-900">15+</p>
+                        <p class="text-sm text-slate-500">Años Experiencia</p>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-display font-bold text-slate-900">2k+</p>
+                        <p class="text-sm text-slate-500">Sonrisas Felices</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Image / Visual -->
+            <div class="relative hidden md:block reveal h-full min-h-[500px]">
+                <div
+                    class="absolute inset-0 bg-gradient-to-tr from-cgm-primary to-cgm-secondary rounded-[3rem] opacity-10 rotate-3 transform scale-95">
+                </div>
+                <!-- Placeholder for Image - Using a stylized div representation for purity/speed -->
+                <div
+                    class="absolute inset-0 rounded-[3rem] overflow-hidden shadow-2xl bg-slate-200 border-4 border-white">
+                    <!-- Replace src with actual dental photo -->
+                    <img src="https://69471a233e464019aca39cfc.imgix.net/consultorio.jpg" alt="Doctora sonriendo"
+                        class="w-full h-full object-cover object-center hover:scale-105 transition duration-700">
+                </div>
+
+                <!-- Floating Card -->
+                <div class="absolute bottom-10 -left-10 glass p-4 rounded-2xl shadow-lg flex items-center gap-4 animate-float"
+                    style="animation-delay: 1s;">
+                    <div class="bg-green-100 p-3 rounded-full text-green-600">
+                        <i class="fa-solid fa-shield-check text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-bold uppercase">Garantía</p>
+                        <p class="font-bold text-slate-800">Calidad Certificada</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Down Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce text-slate-400">
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="servicios" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-cgm-primary font-bold tracking-wider uppercase text-sm">Tratamientos Integrales</span>
+                <h2 class="font-display font-bold text-4xl text-slate-900 mt-2 mb-4 editable-text">Excelencia en cada
+                    detalle</h2>
+                <p class="text-slate-600 text-lg editable-text">Utilizamos tecnología de vanguardia para procedimientos
+                    mínimamente invasivos y resultados duraderos.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Service 1 -->
+                <div
+                    class="group p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-cgm-primary/20 hover:shadow-2xl hover:shadow-cgm-primary/10 transition duration-300 reveal">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3 editable-text">Limpieza Avanzada</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed editable-text">Profilaxis profunda con ultrasonido
+                        y aeropulidor para eliminar manchas sin dolor.</p>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="group p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-cgm-primary/20 hover:shadow-2xl hover:shadow-cgm-primary/10 transition duration-300 reveal"
+                    style="transition-delay: 100ms;">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-teeth"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3 editable-text">Ortodoncia</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed editable-text">Brackets estéticos y alineadores
+                        invisibles para corregir tu mordida perfectamente.</p>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="group p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-cgm-primary/20 hover:shadow-2xl hover:shadow-cgm-primary/10 transition duration-300 reveal"
+                    style="transition-delay: 200ms;">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-screw"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3 editable-text">Implantes</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed editable-text">Restauración completa con materiales
+                        biocompatibles de titanio y zirconio.</p>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="group p-8 rounded-3xl bg-slate-50 hover:bg-white border border-slate-100 hover:border-cgm-primary/20 hover:shadow-2xl hover:shadow-cgm-primary/10 transition duration-300 reveal"
+                    style="transition-delay: 300ms;">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition">
+                        <i class="fa-regular fa-gem"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-3 editable-text">Estética Dental</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed editable-text">Diseño de sonrisa digital y carillas
+                        de porcelana para un cambio radical.</p>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center reveal">
+                <a href="#servicios"
+                    class="inline-block text-cgm-primary font-bold hover:text-cgm-secondary transition border-b-2 border-transparent hover:border-cgm-secondary">Ver
+                    todos los tratamientos</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY US -->
+    <section id="nosotros" class="py-24 bg-slate-900 text-white relative overflow-hidden">
+        <!-- Background accents -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden opacity-20 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-cyan-500 rounded-full blur-[100px]"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-blue-600 rounded-full blur-[100px]"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row gap-16 items-center">
+                <div class="lg:w-1/2 reveal">
+                    <h2 class="font-display font-bold text-4xl mb-6 leading-tight editable-text">¿Por qué elegir
+                        <br><span class="text-cyan-400">CGM Smiles?</span>
+                    </h2>
+                    <p class="text-slate-300 text-lg mb-8 editable-text">No somos sólo un consultorio dental, somos
+                        arquitectos de la confianza. Nuestro enfoque se centra en eliminar la ansiedad dental mediante
+                        un ambiente relajante y tecnología sin dolor.</p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 mt-1">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xl editable-text">Especialistas Certificados</h4>
+                                <p class="text-slate-400 text-sm editable-text">Equipo con postgrados internacionales y
+                                    actualización constante.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 mt-1">
+                                <i class="fa-solid fa-microscope"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xl editable-text">Tecnología 3D</h4>
+                                <p class="text-slate-400 text-sm editable-text">Escáneres intraorales y radiografía
+                                    digital de baja radiación.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 mt-1">
+                                <i class="fa-regular fa-heart"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xl editable-text">Atención Humana</h4>
+                                <p class="text-slate-400 text-sm editable-text">Trato personalizado entendiendo tus
+                                    necesidades y tiempos.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2 reveal">
+                    <!-- Team Preview Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4 translate-y-8">
+                            <div class="bg-slate-800 p-4 rounded-2xl">
+                                <div class="h-40 bg-slate-700 rounded-xl mb-4 overflow-hidden">
+                                    <img src="https://69471a233e464019aca39cfc.imgix.net/camila.png"
+                                        class="w-full h-full object-cover">
+                                </div>
+                                <h5 class="font-bold editable-text">Dra. Camila Sánchez</h5>
+                                <p class="text-xs text-cyan-400">Directora Clínica</p>
+                            </div>
+                            <div class="bg-slate-800 p-4 rounded-2xl bg-opacity-50">
+                                <div class="flex items-center justify-center h-full min-h-[100px] text-center p-4">
+                                    <p
+                                        class="font-display font-bold text-2xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                                        Top Rated 2024</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-slate-800 p-4 rounded-2xl bg-opacity-50">
+                                <div class="flex items-center justify-center h-full min-h-[100px] text-center p-4">
+                                    <i class="fa-solid fa-award text-4xl text-amber-400 mb-2"></i>
+                                </div>
+                            </div>
+                            <div class="bg-slate-800 p-4 rounded-2xl">
+                                <div class="h-40 bg-slate-700 rounded-xl mb-4 overflow-hidden">
+                                    <img src="https://69471a233e464019aca39cfc.imgix.net/melissa.png"
+                                        class="w-full h-full object-cover">
+                                </div>
+                                <h5 class="font-bold editable-text">Dra. Melissa</h5>
+                                <p class="text-xs text-cyan-400">Ortodoncista</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section id="testimonios" class="py-24 bg-cyan-50/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-center font-display font-bold text-3xl mb-12 text-slate-900 editable-text">Lo que dicen
+                nuestros pacientes</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition reveal">
+                    <div class="flex text-amber-400 mb-4 text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 italic mb-6 editable-text">"Increíble atención. Tenía pánico al dentista y
+                        el Dr. Carlos me hizo sentir super segura. El resultado de mis carillas es espectacular."</p>
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-500">
+                            LC</div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900 editable-text">Lucía Campos</p>
+                            <p class="text-xs text-slate-400">Diseño de Sonrisa</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition reveal"
+                    style="transition-delay: 100ms;">
+                    <div class="flex text-amber-400 mb-4 text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-slate-600 italic mb-6 editable-text">"Llevo a mis hijos aquí y les encanta. La
+                        paciencia que tienen es única. Instalaciones 10/10."</p>
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-500">
+                            MP</div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900 editable-text">Miguel P.</p>
+                            <p class="text-xs text-slate-400">Odontopediatría</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition reveal"
+                    style="transition-delay: 200ms;">
+                    <div class="flex text-amber-400 mb-4 text-sm">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star-half-stroke"></i>
+                    </div>
+                    <p class="text-slate-600 italic mb-6 editable-text">"Proceso de implante rápido y sin dolor. La
+                        recuperación fue excelente gracias a sus indicaciones."</p>
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-500">
+                            JR</div>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900 editable-text">Javier Ruiz</p>
+                            <p class="text-xs text-slate-400">Implantes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT & FOOTER -->
+    <footer id="contacto" class="bg-slate-900 text-slate-300 pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-12 mb-16 border-b border-slate-800 pb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="fa-solid fa-tooth text-2xl text-cgm-primary"></i>
+                        <span class="font-display font-bold text-xl text-white">CGM Smiles</span>
+                    </div>
+                    <p class="text-sm leading-relaxed mb-6 editable-text">Transformando vidas a través de sonrisas
+                        saludables y estéticas. Tu dentista de confianza en la ciudad.</p>
+                    <div class="flex gap-4">
+                        <a href="#"
+                            class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-cgm-primary hover:text-white transition"><i
+                                class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"
+                            class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-cgm-primary hover:text-white transition"><i
+                                class="fa-brands fa-instagram"></i></a>
+                        <a href="#"
+                            class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center hover:bg-cgm-primary hover:text-white transition"><i
+                                class="fa-brands fa-whatsapp"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-6">Enlaces Rápidos</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#inicio" class="hover:text-cgm-primary transition">Inicio</a></li>
+                        <li><a href="#servicios" class="hover:text-cgm-primary transition">Tratamientos</a></li>
+                        <li><a href="#nosotros" class="hover:text-cgm-primary transition">Doctores</a></li>
+                        <li><a href="#" onclick="openBooking()" class="hover:text-cgm-primary transition">Reservar
+                                Cita</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-6">Contacto</h4>
+                    <ul class="space-y-4 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot mt-1 text-cgm-primary"></i>
+                            <span class="editable-text">Av. Arequipa 4130, Edificio Médico, Oficina 305</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-phone text-cgm-primary"></i>
+                            <span class="editable-text">+51 456 7890</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-envelope text-cgm-primary"></i>
+                            <span class="editable-text">contacto@cgmsmiles.com</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-6">Horarios</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex justify-between"><span>Lun - Vie:</span> <span class="text-white">9:00 -
+                                19:00</span></li>
+                        <li class="flex justify-between"><span>Sábados:</span> <span class="text-white">9:00 -
+                                14:00</span></li>
+                        <li class="flex justify-between"><span>Domingos:</span> <span
+                                class="text-cgm-accent">Cerrado</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center text-xs text-slate-500">
+                <p>&copy; 2025 CGM Smiles. LCP Proyectos. Todos los derechos reservados.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition">Privacidad</a>
+                    <a href="#" class="hover:text-white transition">Términos</a>
+                    <!-- ADMIN TRIGGER -->
+                    <button onclick="requestEdit()"
+                        class="text-slate-700 hover:text-slate-500 transition cursor-pointer"><i
+                            class="fa-solid fa-lock"></i> Acceso Admin</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- BOOKING MODAL -->
+    <div id="booking-modal" class="fixed inset-0 z-[100] hidden">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeBooking()">
+        </div>
+
+        <!-- Modal Content -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-white rounded-3xl shadow-2xl p-8 scale-95 opacity-0 transition-all duration-300"
+            id="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="font-display font-bold text-2xl text-slate-800">Agenda tu Visita</h3>
+                    <p class="text-sm text-slate-500">Da el primer paso hacia tu nueva sonrisa</p>
+                </div>
+                <button onclick="closeBooking()"
+                    class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-red-100 hover:text-red-500 transition">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
+            <form id="booking-form" class="space-y-4" onsubmit="handleBooking(event)">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nombre Completo</label>
+                    <input type="text" required
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-cgm-primary focus:ring-2 focus:ring-cgm-primary/20 outline-none transition"
+                        placeholder="Tu nombre">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Teléfono</label>
+                        <input type="tel" required
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-cgm-primary focus:ring-2 focus:ring-cgm-primary/20 outline-none transition"
+                            placeholder="Ej: 999-999-999">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Fecha Preferida</label>
+                        <input type="date" required
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-cgm-primary focus:ring-2 focus:ring-cgm-primary/20 outline-none transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tratamiento de interés</label>
+                    <select
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-cgm-primary focus:ring-2 focus:ring-cgm-primary/20 outline-none transition text-slate-600">
+                        <option>Limpieza General</option>
+                        <option>Ortodoncia / Brackets</option>
+                        <option>Implantes</option>
+                        <option>Diseño de Sonrisa</option>
+                        <option>Consulta General</option>
+                    </select>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-4 bg-gradient-to-r from-cgm-primary to-cgm-secondary text-white font-bold rounded-xl shadow-lg hover:shadow-cgm-primary/50 hover:-translate-y-1 transition duration-300 mt-2">
+                    Confirmar Cita
+                </button>
+                <p class="text-xs text-center text-slate-400 mt-4">Nos pondremos en contacto para confirmar la hora
+                    exacta.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- SUCCESS NOTIFICATION -->
+    <div id="notification"
+        class="fixed bottom-10 right-10 bg-white border-l-4 border-green-500 shadow-2xl rounded-lg p-6 transform translate-y-32 transition-transform duration-500 z-[110] flex items-center gap-4 max-w-sm">
+        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-500 flex-shrink-0">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <h4 class="font-bold text-slate-800">¡Solicitud Enviada!</h4>
+            <p class="text-sm text-slate-500">Te contactaremos pronto para confirmar.</p>
+        </div>
+    </div>
+
+    <!-- EDIT MODE TOOLBAR (Hidden by default) -->
+    <div id="edit-toolbar"
+        class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-2xl z-50 hidden flex items-center gap-4">
+        <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+            <span class="font-bold text-sm">MODO EDICIÓN</span>
+        </div>
+        <button onclick="saveChanges()"
+            class="bg-cgm-primary hover:bg-cgm-secondary px-4 py-1 rounded-md text-xs font-bold transition">Guardar
+            Cambios</button>
+        <button onclick="exitEditMode()" class="text-slate-400 hover:text-white text-xs underline">Salir</button>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- Navigation Logic ---
+        const navbar = document.getElementById('navbar');
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('shadow-md');
+            } else {
+                navbar.classList.remove('shadow-md');
+            }
+        });
+
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // --- Scroll Reveal Animation ---
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        // Trigger once on load
+        reveal();
+
+        // --- Modal Logic ---
+        const modal = document.getElementById('booking-modal');
+        const modalContent = document.getElementById('modal-content');
+
+        function openBooking() {
+            modal.classList.remove('hidden');
+            // Small delay for animation
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeBooking() {
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function handleBooking(e) {
+            e.preventDefault();
+            closeBooking();
+
+            // Show Notification
+            const notif = document.getElementById('notification');
+            notif.classList.remove('translate-y-32');
+
+            // Reset form
+            e.target.reset();
+
+            // Hide notification after 3s
+            setTimeout(() => {
+                notif.classList.add('translate-y-32');
+            }, 4000);
+        }
+
+        // --- Edit Mode Logic ---
+        let isEditing = false;
+        const password = "gatito"; // Simple password for demo
+
+        function requestEdit() {
+            if (isEditing) return;
+
+            const input = prompt("🔐 Área Restringida\nIngrese la clave de administrador:");
+            if (input === password) {
+                enableEditMode();
+            } else if (input !== null) {
+                alert("Clave incorrecta");
+            }
+        }
+
+        function enableEditMode() {
+            isEditing = true;
+            document.body.classList.add('editing');
+
+            // Show toolbar
+            document.getElementById('edit-toolbar').classList.remove('hidden');
+
+            // Make elements editable
+            const textElements = document.querySelectorAll('.editable-text, h1, h2, h3, h4, p, span:not(.fa)');
+            textElements.forEach(el => {
+                el.contentEditable = "true";
+                el.classList.add('editable-active');
+            });
+
+            // Notification
+            const notif = document.getElementById('notification');
+            notif.querySelector('h4').textContent = "Modo Edición Activado";
+            notif.querySelector('p').textContent = "Haga clic en cualquier texto para editarlo.";
+            notif.classList.remove('translate-y-32');
+            setTimeout(() => notif.classList.add('translate-y-32'), 3000);
+        }
+
+        function saveChanges() {
+            // In a real app, this would send data to a server (PHP/Node/Python).
+            // Here we just simulate saving.
+            alert("✅ Cambios guardados localmente (simulación).");
+            exitEditMode();
+        }
+
+        function exitEditMode() {
+            isEditing = false;
+            document.getElementById('edit-toolbar').classList.add('hidden');
+
+            const textElements = document.querySelectorAll('[contenteditable]');
+            textElements.forEach(el => {
+                el.contentEditable = "false";
+                el.classList.remove('editable-active');
+            });
+        }
+    </script>
+</body>
+
+</html>
